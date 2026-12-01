@@ -1,0 +1,10 @@
+description: "Musical pitch for Swift: pitch classes, pitches in octaves, scales, and their frequencies in twelve-tone equal temperament."
+topics:
+  - primitives
+  - pitch
+  - music
+  - tuning
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: atoms
