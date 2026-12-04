@@ -6,10 +6,11 @@ public struct Pitch: Hashable, Sendable {
     /// The octave, counted up from C: C in octave 4 is middle C, and B in octave 3 is a semitone under it.
     public let octave: Int
 
+    /// The pitch of `class` in `octave`. An octave outside `Int` traps.
     @inlinable
-    public init(_ class: Class, octave: Int) {
+    public init(_ class: Class, octave: some BinaryInteger) {
         self.class = `class`
-        self.octave = octave
+        self.octave = Int(octave)
     }
 }
 
@@ -18,23 +19,25 @@ extension Pitch {
     @inlinable
     public var semitones: Int { octave * 12 + `class`.semitones }
 
-    /// The pitch that many semitones from C in octave 0, below it for a negative number.
+    /// The pitch that many semitones from C in octave 0, below it for a negative number. A count outside `Int`
+    /// traps.
     @inlinable
-    public init(semitones: Int) {
-        let (octave, remainder) = semitones.quotientAndRemainder(dividingBy: 12)
+    public init(semitones: some BinaryInteger) {
+        let (octave, remainder) = Int(semitones).quotientAndRemainder(dividingBy: 12)
         self.init(Class(remainder), octave: remainder < 0 ? octave - 1 : octave)
     }
 
-    /// The pitch `semitones` above this one, or below it for a negative number.
+    /// The pitch `semitones` above this one, or below it for a negative number. The interval from another pitch
+    /// up to this one is `semitones - other.semitones`.
     @inlinable
-    public func transposed(by semitones: Int) -> Self {
-        Self(semitones: self.semitones + semitones)
+    public func transposed(by semitones: some BinaryInteger) -> Self {
+        Self(semitones: self.semitones + Int(semitones))
     }
 
-    /// The semitones from `other` up to this pitch, negative when this pitch is lower.
+    @available(*, deprecated, message: "rewrite: semitones.advanced(by: -($0).semitones)")
     @inlinable
     public func semitones(from other: Self) -> Int {
-        semitones - other.semitones
+        semitones.advanced(by: -other.semitones)
     }
 }
 

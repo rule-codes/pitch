@@ -35,7 +35,7 @@ extension Pitch.Tuning {
     /// The frequency ratio of an interval of `semitones`, below one for a negative number: two to the power of the
     /// semitones over twelve, so twelve semitones double a frequency and five, a fourth, multiply it by about 1.335.
     @inlinable
-    public static func ratio(semitones: Int) -> Double {
+    public static func ratio(semitones: some BinaryInteger) -> Double {
         Double.math.pow(2, Double(semitones) / 12)
     }
 }
@@ -45,6 +45,6 @@ extension Pitch {
     /// reference over twelve.
     @inlinable
     public func frequency(in tuning: Tuning = .standard) -> Frequency.Value<Double> {
-        tuning.frequency * Tuning.ratio(semitones: semitones(from: tuning.reference))
+        tuning.frequency * Tuning.ratio(semitones: semitones - tuning.reference.semitones)
     }
 }

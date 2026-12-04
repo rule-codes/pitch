@@ -16,6 +16,26 @@ struct `Pitch Tests` {
         #expect(Pitch.Class.b.transposed(by: 1) == .c && Pitch.Class.c.transposed(by: -1) == .b)
     }
 
+    @Test
+    func `A sharp is the class a semitone up, round the octave`() {
+        let sharps: [Pitch.Class] = [.c.sharp, .d.sharp, .f.sharp, .g.sharp, .a.sharp]
+        #expect(sharps.map(\.semitones) == [1, 3, 6, 8, 10])
+        #expect(Pitch.Class.e.sharp == .f && Pitch.Class.b.sharp == .c)
+        #expect(Set(Pitch.Class.allCases) == Set([.c, .d, .e, .f, .g, .a, .b] + sharps))
+    }
+
+    @Test
+    func `A count of semitones, an octave and a degree may be any integer type`() throws {
+        #expect(Pitch.Class(Int8(-1)) == .b && Pitch.Class(UInt64(13)) == .c.sharp)
+        #expect(Pitch.Class.c.transposed(by: Int16(-13)) == .b)
+        #expect(Pitch(.a, octave: UInt8(4)) == Pitch(.a, octave: 4))
+        #expect(Pitch(semitones: Int32(-1)) == Pitch(.b, octave: -1))
+        #expect(Pitch(.c, octave: 4).transposed(by: UInt(12)) == Pitch(.c, octave: 5))
+        #expect(Pitch.Tuning.ratio(semitones: Int64(12)) == 2)
+        let scale = try Pitch.Scale([.c, .e, .g])
+        #expect(scale.pitch(at: Int8(-1), from: UInt16(4)) == Pitch(.g, octave: 3))
+    }
+
     @Test(arguments: -40...40)
     func `A pitch read from its semitones is the same pitch`(semitones: Int) {
         let pitch = Pitch(semitones: semitones)
@@ -28,7 +48,7 @@ struct `Pitch Tests` {
         let middle = Pitch(.c, octave: 4)
         #expect(middle.transposed(by: -1) == Pitch(.b, octave: 3))
         #expect(Pitch(.b, octave: 3) < middle)
-        #expect(middle.semitones(from: Pitch(.a, octave: 3)) == 3)
+        #expect(middle.semitones - Pitch(.a, octave: 3).semitones == 3)
         #expect(Pitch(semitones: -1) == Pitch(.b, octave: -1))
     }
 

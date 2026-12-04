@@ -19,10 +19,12 @@ extension Pitch {
 }
 
 extension Pitch.Scale {
-    /// The pitch at `degree` of the scale counted from its lowest class in `octave`.
+    /// The pitch at `degree` of the scale counted from its lowest class in `octave`. A degree or an octave outside
+    /// `Int` traps.
     @inlinable
-    public func pitch(at degree: Int, from octave: Int) -> Pitch {
-        let (up, remainder) = degree.quotientAndRemainder(dividingBy: classes.count)
+    public func pitch(at degree: some BinaryInteger, from octave: some BinaryInteger) -> Pitch {
+        let octave = Int(octave)
+        let (up, remainder) = Int(degree).quotientAndRemainder(dividingBy: classes.count)
         let below = remainder < 0
         return Pitch(classes[below ? remainder + classes.count : remainder], octave: octave + (below ? up - 1 : up))
     }
