@@ -5,7 +5,7 @@ Use this package when you need musical pitch as a value: which note a sound is, 
 ## Laws
 
 - Semitones, octaves and degrees are signed whole numbers, so they are taken as any `BinaryInteger` (an `Int` literal or variable as before) and kept as `Int`; one outside `Int` traps.
-- A frequency is a `Frequency.Value<Double>` of swift-frequency, a quantity in hertz, which this package re-exports: a tuning's reference frequency and `frequency(in:)` both are one.
+- A frequency is a `Frequency.Value<Double>` of frequency, a quantity in hertz, which this package re-exports: a tuning's reference frequency and `frequency(in:)` both are one.
 
 - A class is its semitones above C counted round the octave: `Pitch.Class(12)` is C and `Pitch.Class(-1)` is B. Its `semitones` lie in 0 to 11, and the classes order up from C. The seven natural classes are `.c` to `.b`; `sharp` is the class a semitone up, so C♯ is `.c.sharp`, and `.e.sharp` is F.
 - A pitch's `semitones` count from C in octave 0, twelve to the octave; the octave goes up at each C, so B in octave 3 is one semitone under middle C. `Pitch(semitones:)` is its inverse for every whole number, negative ones included, and `transposed(by:)` is moving that count. The interval from `other` up to a pitch is `semitones - other.semitones`.
