@@ -4,8 +4,15 @@ extension Pitch {
 
         @inlinable
         public init(_ classes: some Swift.Sequence<Class>) throws(Error) {
-            let distinct = Set(classes).sorted()
+            var distinct = Array(classes)
             guard !distinct.isEmpty else { throw .empty }
+            distinct.sort()
+            var kept = 1
+            for index in distinct.indices.dropFirst() where distinct[index] != distinct[kept - 1] {
+                distinct[kept] = distinct[index]
+                kept += 1
+            }
+            distinct.removeLast(distinct.count - kept)
             self.classes = distinct
         }
     }
