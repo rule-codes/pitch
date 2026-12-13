@@ -22,17 +22,6 @@ extension Pitch.Class {
     @inlinable
     public var sharp: Self { transposed(by: 1) }
 
-    @available(*, deprecated, renamed: "c.sharp")
-    public static var cSharp: Self { c.sharp }
-    @available(*, deprecated, renamed: "d.sharp")
-    public static var dSharp: Self { d.sharp }
-    @available(*, deprecated, renamed: "f.sharp")
-    public static var fSharp: Self { f.sharp }
-    @available(*, deprecated, renamed: "g.sharp")
-    public static var gSharp: Self { g.sharp }
-    @available(*, deprecated, renamed: "a.sharp")
-    public static var aSharp: Self { a.sharp }
-
     @inlinable
     public func transposed(by semitones: some BinaryInteger) -> Self {
         Self(self.semitones + Int(semitones % 12))

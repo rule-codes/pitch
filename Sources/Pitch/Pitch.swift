@@ -23,12 +23,6 @@ extension Pitch {
     public func transposed(by semitones: some BinaryInteger) -> Self {
         Self(semitones: self.semitones + Int(semitones))
     }
-
-    @available(*, deprecated, message: "rewrite: semitones.advanced(by: -($0).semitones)")
-    @inlinable
-    public func semitones(from other: Self) -> Int {
-        semitones.advanced(by: -other.semitones)
-    }
 }
 
 extension Pitch: Comparable {
