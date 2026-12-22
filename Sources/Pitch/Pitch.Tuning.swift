@@ -20,7 +20,7 @@ extension Pitch.Tuning {
         do throws(Error) {
             return try Self(Pitch(.a, octave: 4), at: Frequency.hertz(440))
         } catch {
-            preconditionFailure("440 is a frequency")
+            preconditionFailure()
         }
     }()
 }
