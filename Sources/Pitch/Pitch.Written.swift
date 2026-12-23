@@ -12,6 +12,18 @@ extension Pitch {
 }
 
 extension Pitch.Written {
+    func shifted(by octaves: Int) -> Self {
+        Self(name, octave: octave + octaves)
+    }
+
+    func raised(above other: Self) -> Self {
+        var raised = shifted(by: other.octave - octave)
+        if raised.pitch <= other.pitch {
+            raised = raised.shifted(by: 1)
+        }
+        return raised
+    }
+
     @inlinable
     public var pitch: Pitch {
         Pitch(name.letter.class, octave: octave).transposed(by: name.alteration)
