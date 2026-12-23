@@ -33,5 +33,39 @@
             }
             Self.record("Pitch.Tuning.ratio(semitones:)", expected: 0) { Benchmark.consume(Pitch.Tuning.ratio(semitones: 7)) }
         }
+
+        @Test
+        func `Note names, written pitches, intervals and the nearest pitch`() throws {
+            let name = Pitch.Name(.b, alteration: 1)
+            let written = Pitch.Written(name, octave: 3)
+            let other = Pitch.Written(Pitch.Name(.e, alteration: -1), octave: 5)
+            let interval = try Pitch.Interval(.minor, 10)
+            Self.record("Pitch.Letter.class", expected: 0) { Benchmark.consume(Pitch.Letter.g.class) }
+            Self.record("Pitch.Name.init(_:)", expected: 0) { Benchmark.consume(Pitch.Name(.b)) }
+            Self.record("Pitch.Name.init(_:alteration:)", expected: 0) { Benchmark.consume(Pitch.Name(.b, alteration: 1)) }
+            Self.record("Pitch.Name.sharp", expected: 0) { Benchmark.consume(name.sharp) }
+            Self.record("Pitch.Name.flat", expected: 0) { Benchmark.consume(name.flat) }
+            Self.record("Pitch.Name.class", expected: 0) { Benchmark.consume(name.class) }
+            Self.record("Pitch.Written.init(_:octave:)", expected: 0) { Benchmark.consume(Pitch.Written(name, octave: 3)) }
+            Self.record("Pitch.Written.pitch", expected: 0) { Benchmark.consume(written.pitch) }
+            Self.record("Pitch.Written.interval(to:)", expected: 0) { Benchmark.consume(written.interval(to: other)) }
+            Self.record("Pitch.Written.transposed(by:)", expected: 0) { Benchmark.consume(written.transposed(by: interval)) }
+            Self.record("Pitch.Interval.init(_:_:)", expected: 0) {
+                do {
+                    Benchmark.consume(try Pitch.Interval(.minor, 10))
+                } catch {}
+            }
+            Self.record("Pitch.Interval.number", expected: 0) { Benchmark.consume(interval.number) }
+            Self.record("Pitch.Interval.quality", expected: 0) { Benchmark.consume(interval.quality) }
+            Self.record("Pitch.Interval.inversion", expected: 0) { Benchmark.consume(interval.inversion) }
+            Self.record("Pitch.Interval.prefix -(_:)", expected: 0) { Benchmark.consume(-interval) }
+            Self.record("Pitch.Tuning.nearest(to:)", expected: 0) {
+                do {
+                    let nearest = try Pitch.Tuning.standard.nearest(to: Frequency.hertz(261))
+                    Benchmark.consume(nearest.pitch)
+                    Benchmark.consume(nearest.cents)
+                } catch {}
+            }
+        }
     }
 #endif

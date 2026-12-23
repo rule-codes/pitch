@@ -29,7 +29,13 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `Pitch` (struct)
 - `Pitch.Class` (struct)
+- `Pitch.Interval` (struct)
+- `Pitch.Interval.Error` (enum)
+- `Pitch.Interval.Quality` (enum)
+- `Pitch.Letter` (enum)
+- `Pitch.Name` (struct)
 - `Pitch.Scale` (struct)
 - `Pitch.Scale.Error` (enum)
 - `Pitch.Tuning` (struct)
 - `Pitch.Tuning.Error` (enum)
+- `Pitch.Written` (struct)

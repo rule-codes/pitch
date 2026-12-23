@@ -38,3 +38,14 @@ extension Pitch {
         tuning.frequency * Tuning.ratio(semitones: semitones - tuning.reference.semitones)
     }
 }
+
+extension Pitch.Tuning {
+    @inlinable
+    public func nearest(to frequency: Frequency.Value<Double>) throws(Error) -> (pitch: Pitch, cents: Double) {
+        guard frequency.underlying > 0, frequency.underlying.isFinite else { throw .frequency }
+        let octaves = Double.math.log2(frequency.underlying) - Double.math.log2(self.frequency.underlying)
+        let distance = octaves * 12
+        let semitones = (distance + 0.5).rounded(.down)
+        return (reference.transposed(by: Int(semitones)), (distance - semitones) * 100)
+    }
+}
