@@ -28,6 +28,12 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ### Pitch
 
 - `Pitch` (struct)
+- `Pitch.Chord` (struct)
+- `Pitch.Chord.Error` (enum)
+- `Pitch.Chord.Kind` (enum)
+- `Pitch.Chord.Kind.Seventh` (enum)
+- `Pitch.Chord.Kind.Sixth` (enum)
+- `Pitch.Chord.Kind.Suspension` (enum)
 - `Pitch.Class` (struct)
 - `Pitch.Interval` (struct)
 - `Pitch.Interval.Error` (enum)
@@ -36,6 +42,10 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Pitch.Name` (struct)
 - `Pitch.Scale` (struct)
 - `Pitch.Scale.Error` (enum)
+- `Pitch.Scale.Kind` (enum)
+- `Pitch.Scale.Kind.Minor` (enum)
+- `Pitch.Scale.Kind.Pentatonic` (enum)
+- `Pitch.Scale.Rooted` (struct)
 - `Pitch.Tuning` (struct)
 - `Pitch.Tuning.Error` (enum)
 - `Pitch.Written` (struct)
