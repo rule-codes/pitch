@@ -18,22 +18,20 @@ extension Pitch.Chord.Kind: CaseIterable {
         + Suspension.allCases.map(Self.suspended)
 
     public var intervals: [Pitch.Interval] {
-        let above: [(steps: Int, semitones: Int)] =
-            switch self {
-            case .major: [(2, 4), (4, 7)]
-            case .minor: [(2, 3), (4, 7)]
-            case .diminished: [(2, 3), (4, 6)]
-            case .augmented: [(2, 4), (4, 8)]
-            case .sixth(.major): [(2, 4), (4, 7), (5, 9)]
-            case .sixth(.minor): [(2, 3), (4, 7), (5, 9)]
-            case .seventh(.major): [(2, 4), (4, 7), (6, 11)]
-            case .seventh(.dominant): [(2, 4), (4, 7), (6, 10)]
-            case .seventh(.minor): [(2, 3), (4, 7), (6, 10)]
-            case .seventh(.half): [(2, 3), (4, 6), (6, 10)]
-            case .seventh(.diminished): [(2, 3), (4, 6), (6, 9)]
-            case .suspended(.second): [(1, 2), (4, 7)]
-            case .suspended(.fourth): [(3, 5), (4, 7)]
-            }
-        return ([(0, 0)] + above).map { Pitch.Interval(steps: $0.steps, semitones: $0.semitones) }
+        switch self {
+        case .major: [.init(0, 0), .init(2, 4), .init(4, 7)]
+        case .minor: [.init(0, 0), .init(2, 3), .init(4, 7)]
+        case .diminished: [.init(0, 0), .init(2, 3), .init(4, 6)]
+        case .augmented: [.init(0, 0), .init(2, 4), .init(4, 8)]
+        case .sixth(.major): [.init(0, 0), .init(2, 4), .init(4, 7), .init(5, 9)]
+        case .sixth(.minor): [.init(0, 0), .init(2, 3), .init(4, 7), .init(5, 9)]
+        case .seventh(.major): [.init(0, 0), .init(2, 4), .init(4, 7), .init(6, 11)]
+        case .seventh(.dominant): [.init(0, 0), .init(2, 4), .init(4, 7), .init(6, 10)]
+        case .seventh(.minor): [.init(0, 0), .init(2, 3), .init(4, 7), .init(6, 10)]
+        case .seventh(.half): [.init(0, 0), .init(2, 3), .init(4, 6), .init(6, 10)]
+        case .seventh(.diminished): [.init(0, 0), .init(2, 3), .init(4, 6), .init(6, 9)]
+        case .suspended(.second): [.init(0, 0), .init(1, 2), .init(4, 7)]
+        case .suspended(.fourth): [.init(0, 0), .init(3, 5), .init(4, 7)]
+        }
     }
 }

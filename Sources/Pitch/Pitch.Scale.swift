@@ -15,6 +15,10 @@ extension Pitch {
             distinct.removeLast(distinct.count - kept)
             self.classes = distinct
         }
+
+        init(sorted classes: [Class]) {
+            self.classes = classes
+        }
     }
 }
 

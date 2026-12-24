@@ -17,11 +17,10 @@ extension Pitch.Scale.Rooted {
     }
 
     public var scale: Pitch.Scale {
-        do throws(Pitch.Scale.Error) {
-            return try Pitch.Scale(names.map(\.class))
-        } catch {
-            preconditionFailure()
-        }
+        let base = Pitch.Written(root, octave: 0)
+        var classes = intervals.map { base.transposed(by: $0).name.class }
+        classes.sort()
+        return Pitch.Scale(sorted: classes)
     }
 
     public func pitch(at degree: some BinaryInteger, from octave: some BinaryInteger) -> Pitch.Written {
@@ -38,11 +37,7 @@ extension Pitch.Scale.Rooted {
     public func chord(at degree: some BinaryInteger, size: some BinaryInteger) -> Pitch.Chord {
         let degree = Int(degree)
         let bottom = pitch(at: degree, from: 0)
-        let above = (1..<max(2, Int(size))).map { bottom.interval(to: pitch(at: degree + $0 * 2, from: 0)) }
-        return Pitch.Chord(
-            root: bottom.name,
-            intervals: [Pitch.Interval(steps: 0, semitones: 0)] + above,
-            bass: bottom.name
-        )
+        let intervals = (0..<max(2, Int(size))).map { bottom.interval(to: pitch(at: degree + $0 * 2, from: 0)) }
+        return Pitch.Chord(root: bottom.name, intervals: intervals, bass: bottom.name)
     }
 }

@@ -9,6 +9,10 @@ extension Pitch {
             self.steps = steps
             self.semitones = semitones
         }
+
+        init(_ steps: Int, _ semitones: Int) {
+            self.init(steps: steps, semitones: semitones)
+        }
     }
 }
 

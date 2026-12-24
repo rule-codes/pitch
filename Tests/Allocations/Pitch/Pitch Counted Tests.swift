@@ -68,5 +68,21 @@
                 } catch {}
             }
         }
+
+        @Test
+        func `Chords and rooted scales`() throws {
+            let scale = Pitch.Scale.Rooted(Pitch.Name(.c), .ionian)
+            let intervals = [try Pitch.Interval(.perfect, 5), try Pitch.Interval(.major, 3)]
+            let sounded = [Pitch.Name(.c), Pitch.Name(.e), Pitch.Name(.g)].map { Pitch.Written($0, octave: 4) }
+            Self.record("Pitch.Chord.init(_:intervals:bass:)", expected: 1) {
+                do {
+                    Benchmark.consume(try Pitch.Chord(Pitch.Name(.c), intervals: intervals))
+                } catch {}
+            }
+            Self.record("Pitch.Chord.matching(_:)", expected: 1) { Benchmark.consume(Pitch.Chord.matching(sounded)) }
+            Self.record("Pitch.Scale.Rooted.scale", expected: 1) { Benchmark.consume(scale.scale) }
+            Self.record("Pitch.Scale.Rooted.chord(at:)", expected: 1) { Benchmark.consume(scale.chord(at: 1)) }
+            Self.record("Pitch.Scale.Rooted.chord(at:size:)", expected: 1) { Benchmark.consume(scale.chord(at: 4, size: 4)) }
+        }
     }
 #endif
