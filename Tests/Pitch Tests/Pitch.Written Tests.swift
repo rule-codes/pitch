@@ -29,6 +29,17 @@ struct `Pitch.Written Tests` {
         #expect(Pitch.Name(.c, alteration: -13).class == .b)
     }
 
+    @Test(arguments: Pitch.Letter.allCases)
+    func `Seven steps lead a letter back to itself, and steps up and down undo each other`(letter: Pitch.Letter) {
+        #expect(letter.transposed(by: 7) == letter)
+        #expect(letter.transposed(by: Int8.min) == letter.transposed(by: 5))
+        for steps in -15...15 {
+            let written = Pitch.Letter.allCases[((letter.rawValue + steps) % 7 + 7) % 7]
+            #expect(letter.transposed(by: steps) == written)
+            #expect(letter.transposed(by: steps).transposed(by: -steps) == letter)
+        }
+    }
+
     @Test
     func `The octave belongs to the letter, so B sharp sounds in the next octave and C flat in the one below`() {
         #expect(Pitch.Written(Pitch.Name(.b).sharp, octave: 3).pitch == Pitch(.c, octave: 4))

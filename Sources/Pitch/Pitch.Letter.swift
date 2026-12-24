@@ -20,6 +20,13 @@ extension Pitch.Letter {
 }
 
 extension Pitch.Letter {
+    @inlinable
+    public func transposed(by steps: some BinaryInteger) -> Self {
+        Self.placed(at: rawValue + Int(steps % .init(Self.allCases.count))).letter
+    }
+}
+
+extension Pitch.Letter {
     @usableFromInline
     static func placed(at steps: Int) -> (letter: Self, octave: Int) {
         let (octave, remainder) = steps.quotientAndRemainder(dividingBy: allCases.count)

@@ -41,6 +41,7 @@
             let other = Pitch.Written(Pitch.Name(.e, alteration: -1), octave: 5)
             let interval = try Pitch.Interval(.minor, 10)
             Self.record("Pitch.Letter.class", expected: 0) { Benchmark.consume(Pitch.Letter.g.class) }
+            Self.record("Pitch.Letter.transposed(by:)", expected: 0) { Benchmark.consume(Pitch.Letter.g.transposed(by: -9)) }
             Self.record("Pitch.Name.init(_:)", expected: 0) { Benchmark.consume(Pitch.Name(.b)) }
             Self.record("Pitch.Name.init(_:alteration:)", expected: 0) { Benchmark.consume(Pitch.Name(.b, alteration: 1)) }
             Self.record("Pitch.Name.sharp", expected: 0) { Benchmark.consume(name.sharp) }
