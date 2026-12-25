@@ -29,10 +29,11 @@ extension Pitch.Written {
         Pitch(name.letter.class, octave: octave).transposed(by: name.alteration)
     }
 
-    @usableFromInline
-    var steps: Int { octave * Pitch.Letter.allCases.count + name.letter.rawValue }
+    @inlinable
+    var steps: Int { octave * Pitch.Letter.count + name.letter.rawValue }
 
     @inlinable
+    @inline(__always)
     public func interval(to other: Self) -> Pitch.Interval {
         Pitch.Interval(steps: other.steps - steps, semitones: other.pitch.semitones - pitch.semitones)
     }

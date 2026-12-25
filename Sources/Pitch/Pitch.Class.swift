@@ -11,13 +11,20 @@ extension Pitch {
 }
 
 extension Pitch.Class {
-    public static let c = Self(0)
-    public static let d = Self(2)
-    public static let e = Self(4)
-    public static let f = Self(5)
-    public static let g = Self(7)
-    public static let a = Self(9)
-    public static let b = Self(11)
+    @inlinable
+    public static var c: Self { Self(0) }
+    @inlinable
+    public static var d: Self { Self(2) }
+    @inlinable
+    public static var e: Self { Self(4) }
+    @inlinable
+    public static var f: Self { Self(5) }
+    @inlinable
+    public static var g: Self { Self(7) }
+    @inlinable
+    public static var a: Self { Self(9) }
+    @inlinable
+    public static var b: Self { Self(11) }
 
     @inlinable
     public var sharp: Self { transposed(by: 1) }

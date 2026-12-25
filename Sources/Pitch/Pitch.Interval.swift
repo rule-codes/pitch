@@ -42,7 +42,7 @@ extension Pitch.Interval {
     @inlinable
     public var inversion: Self {
         guard steps >= 0 else { return -(-self).inversion }
-        let letters = Pitch.Letter.allCases.count
+        let letters = Pitch.Letter.count
         let octaves = max(1, (steps + letters - 1) / letters)
         return Self(steps: octaves * letters - steps, semitones: octaves * 12 - semitones)
     }
@@ -52,7 +52,7 @@ extension Pitch.Interval {
         Self(steps: -interval.steps, semitones: -interval.semitones)
     }
 
-    @usableFromInline
+    @inlinable
     static func perfect(at steps: Int) -> Bool {
         switch Pitch.Letter.placed(at: steps).letter {
         case .c, .f, .g: true

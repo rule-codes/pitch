@@ -9,7 +9,7 @@ extension Pitch.Interval {
 }
 
 extension Pitch.Interval.Quality {
-    @usableFromInline
+    @inlinable
     init(excess: Int, perfect: Bool) {
         self =
             switch (excess, perfect) {
@@ -22,7 +22,7 @@ extension Pitch.Interval.Quality {
             }
     }
 
-    @usableFromInline
+    @inlinable
     func excess(perfect: Bool) -> Int? {
         switch (self, perfect) {
         case (.augmented(let times), _) where times > 0: times
