@@ -39,6 +39,14 @@ struct `Pitch.Chord Tests` {
     }
 
     @Test
+    func `A note heard twice counts at its lowest octave`() {
+        let heard = [(Pitch.Letter.e, 4), (.g, 4), (.c, 5), (.c, 3), (.g, 6)].map { letter, octave in
+            Pitch.Written(Pitch.Name(letter), octave: octave)
+        }
+        #expect(Pitch.Chord.matching(heard) == [Pitch.Chord(Pitch.Name(.c), .major)])
+    }
+
+    @Test
     func `Two chords can share their pitches`() {
         let notes = [.c, .e, .g, .a].map { Pitch.Written(Pitch.Name($0), octave: 4) }
         let sixth = Pitch.Chord.matching(notes)
