@@ -5,8 +5,8 @@ import Testing
 struct `Pitch Tests` {
     @Test(arguments: -30...30)
     func `A class counts round the octave, so twelve semitones more is the same class`(semitones: Int) {
-        #expect(Pitch.Class(semitones) == Pitch.Class(semitones + 12))
-        #expect((0..<12).contains(Pitch.Class(semitones).semitones))
+        #expect(Pitch.Class(Integer(semitones)) == Pitch.Class(Integer(semitones + 12)))
+        #expect((0..<12).contains(Pitch.Class(Integer(semitones)).semitones))
     }
 
     @Test
@@ -24,22 +24,23 @@ struct `Pitch Tests` {
         #expect(Set(Pitch.Class.allCases) == Set([.c, .d, .e, .f, .g, .a, .b] + sharps))
     }
 
-    @Test
-    func `A count of semitones, an octave and a degree may be any integer type`() throws {
-        #expect(Pitch.Class(Int8(-1)) == .b && Pitch.Class(UInt64(13)) == .c.sharp)
-        #expect(Pitch.Class.c.transposed(by: Int16(-13)) == .b)
-        #expect(Pitch(.a, octave: UInt8(4)) == Pitch(.a, octave: 4))
-        #expect(Pitch(semitones: Int32(-1)) == Pitch(.b, octave: -1))
-        #expect(Pitch(.c, octave: 4).transposed(by: UInt(12)) == Pitch(.c, octave: 5))
-        #expect(Pitch.Tuning.ratio(semitones: Int64(12)) == 2)
+    @Test(arguments: [Integer(Int.max), Integer(Int.min), Integer(UInt128.max) * 12])
+    func `A count of semitones, an octave and a degree may be of any size`(count: Integer) throws {
+        let pitch = Pitch(.b, octave: count)
+        #expect(pitch.semitones == count * 12 + 11)
+        #expect(Pitch(semitones: pitch.semitones) == pitch)
+        #expect(pitch.transposed(by: 1) == Pitch(.c, octave: count + 1))
+        #expect(pitch.transposed(by: count * 12) == Pitch(.b, octave: count * 2))
+        #expect(Pitch.Class(count * 12 - 1) == .b && Pitch.Class.d.transposed(by: count * 12 - 3) == .b)
+        #expect(Pitch.Tuning.ratio(semitones: count) == (count.isNegative ? 0 : .infinity))
         let scale = try Pitch.Scale([.c, .e, .g])
-        #expect(scale.pitch(at: Int8(-1), from: UInt16(4)) == Pitch(.g, octave: 3))
+        #expect(scale.pitch(at: count * 3 - 1, from: count) == Pitch(.g, octave: count * 2 - 1))
     }
 
     @Test(arguments: -40...40)
     func `A pitch read from its semitones is the same pitch`(semitones: Int) {
-        let pitch = Pitch(semitones: semitones)
-        #expect(pitch.semitones == semitones)
+        let pitch = Pitch(semitones: Integer(semitones))
+        #expect(pitch.semitones == Integer(semitones))
         #expect(Pitch(pitch.class, octave: pitch.octave) == pitch)
     }
 
@@ -61,7 +62,7 @@ struct `Pitch Tests` {
 
     @Test(arguments: -24...24)
     func `Each semitone is the twelfth root of two above the one under it`(semitones: Int) {
-        let pitch = Pitch(.a, octave: 4).transposed(by: semitones)
+        let pitch = Pitch(.a, octave: 4).transposed(by: Integer(semitones))
         let ratio = pitch.transposed(by: 1).frequency() / pitch.frequency()
         #expect(abs(ratio - 1.059_463_094_359_295_3) < 1e-12)
     }
@@ -69,9 +70,9 @@ struct `Pitch Tests` {
     @Test(arguments: -24...24)
     func `An interval's ratio is two to its semitones over twelve, the ratio of its two pitches' frequencies`(semitones: Int) {
         let low = Pitch(.c, octave: 4)
-        let ratio = low.transposed(by: semitones).frequency() / low.frequency()
-        #expect(abs(Pitch.Tuning.ratio(semitones: semitones) - ratio) < 1e-12)
-        #expect(abs(Pitch.Tuning.ratio(semitones: semitones) * Pitch.Tuning.ratio(semitones: -semitones) - 1) < 1e-12)
+        let ratio = low.transposed(by: Integer(semitones)).frequency() / low.frequency()
+        #expect(abs(Pitch.Tuning.ratio(semitones: Integer(semitones)) - ratio) < 1e-12)
+        #expect(abs(Pitch.Tuning.ratio(semitones: Integer(semitones)) * Pitch.Tuning.ratio(semitones: Integer(-semitones)) - 1) < 1e-12)
     }
 
     @Test
@@ -90,8 +91,8 @@ struct `Pitch Tests` {
     @Test
     func `Another tuning moves every pitch by the same ratio`() throws {
         let baroque = try Pitch.Tuning(Pitch(.a, octave: 4), at: Frequency.hertz(415))
-        for semitones in (-12...12) {
-            let pitch = Pitch(.a, octave: 4).transposed(by: semitones)
+        for semitones in -12...12 {
+            let pitch = Pitch(.a, octave: 4).transposed(by: Integer(semitones))
             #expect(abs(pitch.frequency(in: baroque) / pitch.frequency() - 415.0 / 440) < 1e-12)
         }
         #expect(throws: Pitch.Tuning.Error.frequency) { try Pitch.Tuning(Pitch(.a, octave: 4), at: Frequency.hertz(0)) }
@@ -119,6 +120,7 @@ struct `Pitch Tests` {
 
     @Test(arguments: -20...20)
     func `A scale's pitches rise with the degree`(degree: Int) throws {
+        let degree = Integer(degree)
         let scale = try Pitch.Scale([.d, .f, .a])
         #expect(scale.pitch(at: degree, from: 4) < scale.pitch(at: degree + 1, from: 4))
         #expect(scale.pitch(at: degree + 3, from: 4) == scale.pitch(at: degree, from: 5))

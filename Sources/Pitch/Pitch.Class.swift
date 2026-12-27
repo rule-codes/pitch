@@ -2,36 +2,40 @@ extension Pitch {
     public struct Class: Hashable, Sendable {
         public let semitones: Int
 
-        @inlinable
-        public init(_ semitones: some BinaryInteger) {
-            let remainder = Int(semitones % 12)
-            self.semitones = remainder < 0 ? remainder + 12 : remainder
+        @usableFromInline
+        init(within semitones: Int) {
+            self.semitones = semitones
         }
     }
 }
 
 extension Pitch.Class {
     @inlinable
-    public static var c: Self { Self(0) }
-    @inlinable
-    public static var d: Self { Self(2) }
-    @inlinable
-    public static var e: Self { Self(4) }
-    @inlinable
-    public static var f: Self { Self(5) }
-    @inlinable
-    public static var g: Self { Self(7) }
-    @inlinable
-    public static var a: Self { Self(9) }
-    @inlinable
-    public static var b: Self { Self(11) }
+    public init(_ semitones: Integer) {
+        self = Self.allCases.round(to: semitones).element
+    }
 
     @inlinable
-    public var sharp: Self { transposed(by: 1) }
+    public static var c: Self { Self(within: 0) }
+    @inlinable
+    public static var d: Self { Self(within: 2) }
+    @inlinable
+    public static var e: Self { Self(within: 4) }
+    @inlinable
+    public static var f: Self { Self(within: 5) }
+    @inlinable
+    public static var g: Self { Self(within: 7) }
+    @inlinable
+    public static var a: Self { Self(within: 9) }
+    @inlinable
+    public static var b: Self { Self(within: 11) }
 
     @inlinable
-    public func transposed(by semitones: some BinaryInteger) -> Self {
-        Self(self.semitones + Int(semitones % 12))
+    public var sharp: Self { transposed(by: .one) }
+
+    @inlinable
+    public func transposed(by semitones: Integer) -> Self {
+        Self(Integer(self.semitones) + semitones)
     }
 }
 
@@ -41,5 +45,5 @@ extension Pitch.Class: Comparable {
 }
 
 extension Pitch.Class: CaseIterable {
-    public static let allCases: [Self] = (0..<12).map(Self.init)
+    public static let allCases: [Self] = (0..<12).map(Self.init(within:))
 }

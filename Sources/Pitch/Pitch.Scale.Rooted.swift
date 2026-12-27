@@ -23,21 +23,18 @@ extension Pitch.Scale.Rooted {
         return Pitch.Scale(sorted: classes)
     }
 
-    public func pitch(at degree: some BinaryInteger, from octave: some BinaryInteger) -> Pitch.Written {
-        let (up, remainder) = Int(degree).quotientAndRemainder(dividingBy: intervals.count)
-        let below = remainder < 0
-        let base = Pitch.Written(root, octave: Int(octave) + (below ? up - 1 : up))
-        return base.transposed(by: intervals[below ? remainder + intervals.count : remainder])
+    public func pitch(at degree: Integer, from octave: Integer) -> Pitch.Written {
+        let (interval, octaves) = intervals.round(to: degree)
+        return Pitch.Written(root, octave: octave + octaves).transposed(by: interval)
     }
 
-    public func chord(at degree: some BinaryInteger) -> Pitch.Chord {
+    public func chord(at degree: Integer) -> Pitch.Chord {
         chord(at: degree, size: 3)
     }
 
-    public func chord(at degree: some BinaryInteger, size: some BinaryInteger) -> Pitch.Chord {
-        let degree = Int(degree)
+    public func chord(at degree: Integer, size: UInt8) -> Pitch.Chord {
         let bottom = pitch(at: degree, from: 0)
-        let intervals = (0..<max(2, Int(size))).map { bottom.interval(to: pitch(at: degree + $0 * 2, from: 0)) }
+        let intervals = (0..<max(2, size)).map { bottom.interval(to: pitch(at: degree + Integer($0) * 2, from: 0)) }
         return Pitch.Chord(root: bottom.name, intervals: intervals, bass: bottom.name)
     }
 }

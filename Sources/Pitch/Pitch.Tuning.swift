@@ -16,19 +16,18 @@ extension Pitch {
 }
 
 extension Pitch.Tuning {
-    public static let standard: Self = {
-        do throws(Error) {
-            return try Self(Pitch(.a, octave: 4), at: Frequency.hertz(440))
-        } catch {
-            preconditionFailure()
-        }
-    }()
+    private init(reference: Pitch, frequency: Frequency.Value<Double>) {
+        self.reference = reference
+        self.frequency = frequency
+    }
+
+    public static let standard = Self(reference: Pitch(.a, octave: 4), frequency: Frequency.hertz(440))
 }
 
 extension Pitch.Tuning {
     @inlinable
-    public static func ratio(semitones: some BinaryInteger) -> Double {
-        Double.math.pow(2, Double(semitones) / 12)
+    public static func ratio(semitones: Integer) -> Double {
+        Double.math.pow(2, semitones.approximation / 12)
     }
 }
 
@@ -42,10 +41,10 @@ extension Pitch {
 extension Pitch.Tuning {
     @inlinable
     public func nearest(to frequency: Frequency.Value<Double>) throws(Error) -> (pitch: Pitch, cents: Double) {
-        guard frequency.underlying > 0, frequency.underlying.isFinite else { throw .frequency }
         let octaves = Double.math.log2(frequency.underlying) - Double.math.log2(self.frequency.underlying)
         let distance = octaves * 12
         let semitones = (distance + 0.5).rounded(.down)
-        return (reference.transposed(by: Int(semitones)), (distance - semitones) * 100)
+        guard let steps = Integer(towardZero: semitones) else { throw .frequency }
+        return (reference.transposed(by: steps), (distance - semitones) * 100)
     }
 }

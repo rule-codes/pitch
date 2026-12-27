@@ -1,35 +1,34 @@
 extension Pitch.Interval {
     public enum Quality: Hashable, Sendable {
-        case diminished(Int)
+        case diminished(Integer)
         case minor
         case perfect
         case major
-        case augmented(Int)
+        case augmented(Integer)
     }
 }
 
 extension Pitch.Interval.Quality {
     @inlinable
-    init(excess: Int, perfect: Bool) {
+    init(excess: Integer, perfect: Bool) {
         self =
-            switch (excess, perfect) {
-            case (1..., _): .augmented(excess)
-            case (0, true): .perfect
-            case (0, false): .major
-            case (-1, false): .minor
-            case (_, true): .diminished(-excess)
-            case (_, false): .diminished(-excess - 1)
+            switch (excess.isNegative, perfect) {
+            case (false, _) where !excess.isZero: .augmented(excess)
+            case (false, true): .perfect
+            case (false, false): .major
+            case (true, true): .diminished(-excess)
+            case (true, false): excess == -.one ? .minor : .diminished(-excess - .one)
             }
     }
 
     @inlinable
-    func excess(perfect: Bool) -> Int? {
+    func excess(perfect: Bool) -> Integer? {
         switch (self, perfect) {
-        case (.augmented(let times), _) where times > 0: times
-        case (.perfect, true), (.major, false): 0
-        case (.minor, false): -1
-        case (.diminished(let times), true) where times > 0: -times
-        case (.diminished(let times), false) where times > 0: -times - 1
+        case (.augmented(let times), _) where times > .zero: times
+        case (.perfect, true), (.major, false): .zero
+        case (.minor, false): -.one
+        case (.diminished(let times), true) where times > .zero: -times
+        case (.diminished(let times), false) where times > .zero: -times - .one
         default: nil
         }
     }

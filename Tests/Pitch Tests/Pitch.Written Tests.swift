@@ -4,7 +4,7 @@ import Testing
 @Suite
 struct `Pitch.Written Tests` {
     static let names = Pitch.Letter.allCases.flatMap { letter in
-        (-2...2).map { Pitch.Name(letter, alteration: $0) }
+        (-2...2).map { Pitch.Name(letter, alteration: Integer($0)) }
     }
 
     static let intervals: [Pitch.Interval] = (1...16).flatMap { number in
@@ -13,7 +13,7 @@ struct `Pitch.Written Tests` {
         ]
         return qualities.compactMap { quality in
             do throws(Pitch.Interval.Error) {
-                return try Pitch.Interval(quality, number)
+                return try Pitch.Interval(quality, Integer(number))
             } catch {
                 return nil
             }
@@ -25,18 +25,18 @@ struct `Pitch.Written Tests` {
         #expect(Pitch.Letter.allCases.map(\.class) == [.c, .d, .e, .f, .g, .a, .b])
         #expect(Pitch.Name(.c).sharp.class == Pitch.Name(.d).flat.class)
         #expect(Pitch.Name(.c).sharp != Pitch.Name(.d).flat)
-        #expect(Pitch.Name(.f).sharp.sharp == Pitch.Name(.f, alteration: Int8(2)))
+        #expect(Pitch.Name(.f).sharp.sharp == Pitch.Name(.f, alteration: 2))
         #expect(Pitch.Name(.c, alteration: -13).class == .b)
     }
 
     @Test(arguments: Pitch.Letter.allCases)
     func `Seven steps lead a letter back to itself, and steps up and down undo each other`(letter: Pitch.Letter) {
         #expect(letter.transposed(by: 7) == letter)
-        #expect(letter.transposed(by: Int8.min) == letter.transposed(by: 5))
+        #expect(letter.transposed(by: -128) == letter.transposed(by: 5))
         for steps in -15...15 {
             let written = Pitch.Letter.allCases[((letter.rawValue + steps) % 7 + 7) % 7]
-            #expect(letter.transposed(by: steps) == written)
-            #expect(letter.transposed(by: steps).transposed(by: -steps) == letter)
+            #expect(letter.transposed(by: Integer(steps)) == written)
+            #expect(letter.transposed(by: Integer(steps)).transposed(by: Integer(-steps)) == letter)
         }
     }
 
@@ -53,7 +53,7 @@ struct `Pitch.Written Tests` {
     func `Transposing by an interval and measuring gives the interval back, up and down`(name: Pitch.Name) {
         #expect(Self.intervals.count == 7 * 5 + 9 * 6)
         for octave in -1...1 {
-            let from = Pitch.Written(name, octave: octave)
+            let from = Pitch.Written(name, octave: Integer(octave))
             for interval in Self.intervals {
                 for directed in [interval, -interval] {
                     let to = from.transposed(by: directed)
@@ -71,7 +71,7 @@ struct `Pitch.Written Tests` {
         let from = Pitch.Written(name, octave: 4)
         for other in Self.names {
             for octave in 2...6 {
-                let to = Pitch.Written(other, octave: octave)
+                let to = Pitch.Written(other, octave: Integer(octave))
                 #expect(from.transposed(by: from.interval(to: to)) == to)
             }
         }
@@ -92,5 +92,17 @@ struct `Pitch.Written Tests` {
         #expect(names == flats.map { Pitch.Name($0).flat } + naturals.map { Pitch.Name($0) })
         #expect(written.name.class == first.name.class)
         #expect(written.pitch.semitones - first.pitch.semitones == 84)
+    }
+
+    @Test(arguments: [Integer(Int.max), Integer(Int.min)])
+    func `An octave, an alteration and an interval of any size transpose and measure exactly`(size: Integer) throws {
+        let name = Pitch.Name(.b, alteration: size)
+        #expect(name.sharp.alteration == size + 1 && name.flat.alteration == size - 1)
+        #expect(Pitch.Letter.b.transposed(by: size * 7 + 1) == .c)
+        let from = Pitch.Written(name, octave: size)
+        #expect(from.pitch.semitones == size * 13 + 11)
+        let interval = from.interval(to: Pitch.Written(Pitch.Name(.c), octave: -size))
+        #expect(interval.semitones == -size * 25 - 11)
+        #expect(from.transposed(by: interval) == Pitch.Written(Pitch.Name(.c), octave: -size))
     }
 }

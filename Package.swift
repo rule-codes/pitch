@@ -7,6 +7,7 @@ let package = Package(
     products: [.library(name: "Pitch", targets: ["Pitch"])],
     dependencies: [
         .package(url: "https://github.com/rule-codes/frequency", branch: "main"),
+        .package(url: "https://github.com/rule-codes/integer", branch: "main"),
         .package(url: "https://github.com/rule-codes/numeric", branch: "main"),
     ],
     targets: [
@@ -14,6 +15,7 @@ let package = Package(
             name: "Pitch",
             dependencies: [
                 .product(name: "Frequency", package: "frequency"),
+                .product(name: "Integer", package: "integer"),
                 .product(name: "Numeric", package: "numeric"),
             ]
         ),

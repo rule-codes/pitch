@@ -3,11 +3,11 @@ import Testing
 
 @Suite
 struct `Pitch.Tuning Tests` {
-    static let piano = Pitch(.a, octave: 0).semitones...Pitch(.c, octave: 8).semitones
+    static let piano = -3...96
 
     @Test(arguments: piano)
     func `The nearest pitch to a pitch's own frequency is that pitch, in any tuning`(semitones: Int) throws {
-        let pitch = Pitch(semitones: semitones)
+        let pitch = Pitch(semitones: Integer(semitones))
         for tuning in [Pitch.Tuning.standard, try Pitch.Tuning(Pitch(.c, octave: 4), at: Frequency.hertz(256))] {
             let nearest = try tuning.nearest(to: pitch.frequency(in: tuning))
             #expect(nearest.pitch == pitch)
@@ -17,7 +17,7 @@ struct `Pitch.Tuning Tests` {
 
     @Test(arguments: piano)
     func `The nearest pitch changes at the halfway point, fifty cents from both`(semitones: Int) throws {
-        let pitch = Pitch(semitones: semitones)
+        let pitch = Pitch(semitones: Integer(semitones))
         let tuning = Pitch.Tuning.standard
         let halfway = pitch.frequency() * Pitch.Tuning.ratio(semitones: 1).squareRoot()
         let under = try tuning.nearest(to: halfway * (1 - 1e-9))

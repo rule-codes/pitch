@@ -21,13 +21,14 @@ extension Pitch.Chord {
     @inlinable
     public init(_ root: Pitch.Name, intervals: some Swift.Sequence<Pitch.Interval>, bass: Pitch.Name? = nil) throws(Error) {
         var distinct: [Pitch.Interval] = []
-        distinct.reserveCapacity(intervals.underestimatedCount + 1)
-        distinct.append(Pitch.Interval(steps: 0, semitones: 0))
+        let count = intervals.underestimatedCount
+        distinct.reserveCapacity(max(count, count &+ 1))
+        distinct.append(Pitch.Interval(steps: .zero, semitones: .zero))
         for interval in intervals {
-            guard interval.semitones >= 0 && interval.number > 0 else { throw .interval }
+            guard !interval.semitones.isNegative && !interval.steps.isNegative else { throw .interval }
             distinct.append(interval)
         }
-        distinct.sort { ($0.semitones, $0.number) < ($1.semitones, $1.number) }
+        distinct.sort { ($0.semitones, $0.steps) < ($1.semitones, $1.steps) }
         var previous: Pitch.Interval?
         distinct.removeAll { interval in
             defer { previous = interval }
@@ -51,35 +52,36 @@ extension Pitch.Chord {
         return intervals.firstIndex { base.transposed(by: $0).name == bass }
     }
 
-    public func inverted(by times: some BinaryInteger) -> Self {
-        let count = intervals.count
-        let (_, remainder) = ((inversion ?? 0) + Int(times % .init(count))).quotientAndRemainder(dividingBy: count)
-        let position = remainder < 0 ? remainder + count : remainder
+    public func inverted(by times: Integer) -> Self {
         let base = Pitch.Written(root, octave: 0)
-        return Self(root: root, intervals: intervals, bass: base.transposed(by: intervals[position]).name)
+        let interval = intervals.round(to: Integer(inversion ?? 0) + times).element
+        return Self(root: root, intervals: intervals, bass: base.transposed(by: interval).name)
     }
 
-    public func pitches(from octave: some BinaryInteger) -> [Pitch.Written] {
+    public func pitches(from octave: Integer) -> [Pitch.Written] {
         let base = Pitch.Written(root, octave: octave)
-        guard let inversion else {
-            let low = Pitch.Written(bass, octave: octave)
-            let lowest = base.transposed(by: intervals[0])
-            let lift = lowest.raised(above: low).octave - lowest.octave
-            var tones: [Pitch.Written] = []
-            tones.reserveCapacity(intervals.count + 1)
-            tones.append(low)
-            tones.append(contentsOf: intervals.lazy.map { base.transposed(by: $0).shifted(by: lift) })
+        var top = Pitch.Written(bass, octave: octave)
+        var tones: [Pitch.Written] = []
+        tones.reserveCapacity(intervals.count + 1)
+        for interval in intervals {
+            let tone = base.transposed(by: interval)
+            guard !tones.isEmpty || tone.name == bass else { continue }
+            tones.append(tone)
+            top = tone
+        }
+        guard let lowest = tones.first else {
+            let raised = base.raised(above: top)
+            tones.append(top)
+            tones.append(contentsOf: intervals.lazy.map { raised.transposed(by: $0) })
             return tones
         }
-        var tones = intervals.map { base.transposed(by: $0) }
-        let top = tones.index(before: tones.endIndex)
-        for _ in 0..<inversion {
-            for index in 0..<top {
-                tones.swapAt(index, index + 1)
-            }
-            tones[top] = tones[top].raised(above: tones[top - 1])
+        for interval in intervals {
+            let tone = base.transposed(by: interval)
+            guard tone.name != bass else { break }
+            top = tone.raised(above: top)
+            tones.append(top)
         }
-        let lift = base.octave - tones[0].octave
+        let lift = octave - lowest.octave
         for index in tones.indices {
             tones[index] = tones[index].shifted(by: lift)
         }
@@ -89,34 +91,33 @@ extension Pitch.Chord {
     @inlinable
     public static func matching(_ pitches: some Swift.Sequence<Pitch.Written>) -> [Self] {
         var heard = InlineArray<4, Pitch.Written?>(repeating: nil)
-        var count = 0
-        for pitch in pitches {
-            var index = 0
-            while index < count, heard[index]?.name != pitch.name {
-                index += 1
+        hearing: for pitch in pitches {
+            for index in heard.indices {
+                guard let known = heard[index] else {
+                    heard[index] = pitch
+                    continue hearing
+                }
+                guard known.name == pitch.name else { continue }
+                if pitch.pitch < known.pitch {
+                    heard[index] = pitch
+                }
+                continue hearing
             }
-            if index == count {
-                guard count < heard.count else { return [] }
-                count += 1
-            }
-            if heard[index].map({ pitch.pitch < $0.pitch }) ?? true {
-                heard[index] = pitch
-            }
+            return []
         }
-        for index in heard.indices.prefix(count).dropFirst() {
-            var place = index
-            while place > 0, let upper = heard[place], let lower = heard[place - 1], upper.pitch < lower.pitch {
-                heard.swapAt(place, place - 1)
-                place -= 1
+        for _ in heard.indices {
+            for index in heard.indices where index > 0 {
+                guard let upper = heard[index], let lower = heard[index - 1], upper.pitch < lower.pitch else { continue }
+                heard.swapAt(index, index - 1)
             }
         }
         guard let bass = heard[0]?.name else { return [] }
         var found: [Self] = []
-        for index in 0..<count {
-            guard let root = heard[index]?.name else { continue }
+        for index in heard.indices {
+            guard let root = heard[index]?.name else { break }
             for kind in Kind.allCases {
                 let chord = Self(root, kind, bass: bass)
-                guard chord.sounds(heard, count: count) else { continue }
+                guard chord.sounds(heard) else { continue }
                 if found.isEmpty {
                     found.reserveCapacity(heard.count)
                 }
@@ -127,18 +128,18 @@ extension Pitch.Chord {
     }
 
     @usableFromInline
-    func sounds(_ heard: InlineArray<4, Pitch.Written?>, count: Int) -> Bool {
+    func sounds(_ heard: InlineArray<4, Pitch.Written?>) -> Bool {
         let base = Pitch.Written(root, octave: 0)
-        var sounded = 0
-        for interval in intervals {
+        var silent = heard
+        sounding: for interval in intervals {
             let name = base.transposed(by: interval).name
-            var index = 0
-            while index < count, heard[index]?.name != name {
-                index += 1
+            for index in silent.indices where silent[index]?.name == name {
+                silent[index] = nil
+                continue sounding
             }
-            guard index < count else { return false }
-            sounded |= 1 << index
+            return false
         }
-        return sounded == (1 << count) - 1
+        for index in silent.indices where silent[index] != nil { return false }
+        return true
     }
 }

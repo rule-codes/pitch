@@ -2,7 +2,7 @@ import Pitch
 import Testing
 
 private let roots: [Pitch.Name] = Pitch.Letter.allCases.flatMap { letter in
-    (-1...1).map { Pitch.Name(letter, alteration: $0) }
+    (-1...1).map { Pitch.Name(letter, alteration: Integer($0)) }
 }
 
 @Suite
@@ -12,14 +12,15 @@ struct `Pitch.Chord Tests` {
         for root in roots {
             let chord = Pitch.Chord(root, kind)
             let count = chord.names.count
+            let whole = Integer(count)
             #expect(chord.inversion == 0)
             #expect(chord.kind == kind)
-            #expect(chord.inverted(by: count) == chord)
-            #expect(chord.inverted(by: -count) == chord)
+            #expect(chord.inverted(by: whole) == chord)
+            #expect(chord.inverted(by: -whole) == chord)
             for turn in 0..<count {
-                let inverted = chord.inverted(by: turn)
+                let inverted = chord.inverted(by: Integer(turn))
                 #expect(inverted.inversion == turn)
-                #expect(inverted.inverted(by: count - turn) == chord)
+                #expect(inverted.inverted(by: Integer(count - turn)) == chord)
                 let pitches = inverted.pitches(from: 4)
                 #expect(pitches.map(\.name) == Array(chord.names[turn...] + chord.names[..<turn]))
                 #expect(pitches[0].octave == 4)
@@ -40,7 +41,8 @@ struct `Pitch.Chord Tests` {
 
     @Test
     func `A note heard twice counts at its lowest octave`() {
-        let heard = [(Pitch.Letter.e, 4), (.g, 4), (.c, 5), (.c, 3), (.g, 6)].map { letter, octave in
+        let notes: [(Pitch.Letter, Integer)] = [(.e, 4), (.g, 4), (.c, 5), (.c, 3), (.g, 6)]
+        let heard = notes.map { letter, octave in
             Pitch.Written(Pitch.Name(letter), octave: octave)
         }
         #expect(Pitch.Chord.matching(heard) == [Pitch.Chord(Pitch.Name(.c), .major)])
@@ -78,5 +80,37 @@ struct `Pitch.Chord Tests` {
         #expect(throws: Pitch.Chord.Error.interval) {
             try Pitch.Chord(Pitch.Name(.c), intervals: [Pitch.Interval]())
         }
+    }
+
+    @Test
+    func `A chord names its tones up from the root`() {
+        #expect(Pitch.Chord(Pitch.Name(.d), .major).names == [Pitch.Name(.d), Pitch.Name(.f).sharp, Pitch.Name(.a)])
+    }
+
+    @Test
+    func `A chord over a strange bass turns from its root position, up and down`() {
+        let chord = Pitch.Chord(Pitch.Name(.c), .major, bass: Pitch.Name(.d))
+        #expect(chord.inverted(by: 1).bass == Pitch.Name(.e))
+        #expect(chord.inverted(by: -1).bass == Pitch.Name(.g))
+        #expect(chord.inverted(by: Integer(Int.max) * 3 + 2).bass == Pitch.Name(.g))
+    }
+
+    @Test
+    func `Five names are no chord, and nor are three with one left over`() {
+        func written(_ letters: Pitch.Letter...) -> [Pitch.Written] {
+            letters.map { Pitch.Written(Pitch.Name($0), octave: 4) }
+        }
+        #expect(Pitch.Chord.matching(written(.c, .e, .g, .b, .d)).isEmpty)
+        #expect(Pitch.Chord.matching(written(.c, .e, .g, .f)).isEmpty)
+        #expect(Pitch.Chord.matching(written(.c, .e)).isEmpty)
+        #expect(Pitch.Chord.matching(written(.b, .g, .e, .c)) == [Pitch.Chord(Pitch.Name(.c), .seventh(.major))])
+    }
+
+    @Test(arguments: [Integer(Int.max), Integer(Int.min)])
+    func `A chord sounds from an octave of any number`(octave: Integer) {
+        let turned = Pitch.Chord(Pitch.Name(.c), .major).inverted(by: 1).pitches(from: octave)
+        #expect(turned.map(\.octave) == [octave, octave, octave + 1])
+        let over = Pitch.Chord(Pitch.Name(.c), .major, bass: Pitch.Name(.d)).pitches(from: octave)
+        #expect(over.map(\.octave) == [octave, octave + 1, octave + 1, octave + 1])
     }
 }

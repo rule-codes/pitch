@@ -1,27 +1,24 @@
 extension Pitch {
     public struct Written: Hashable, Sendable {
         public let name: Name
-        public let octave: Int
+        public let octave: Integer
 
         @inlinable
-        public init(_ name: Name, octave: some BinaryInteger) {
+        public init(_ name: Name, octave: Integer) {
             self.name = name
-            self.octave = Int(octave)
+            self.octave = octave
         }
     }
 }
 
 extension Pitch.Written {
-    func shifted(by octaves: Int) -> Self {
+    func shifted(by octaves: Integer) -> Self {
         Self(name, octave: octave + octaves)
     }
 
     func raised(above other: Self) -> Self {
-        var raised = shifted(by: other.octave - octave)
-        if raised.pitch <= other.pitch {
-            raised = raised.shifted(by: 1)
-        }
-        return raised
+        let raised = Self(name, octave: other.octave)
+        return raised.pitch <= other.pitch ? raised.shifted(by: .one) : raised
     }
 
     @inlinable
@@ -30,7 +27,7 @@ extension Pitch.Written {
     }
 
     @inlinable
-    var steps: Int { octave * Pitch.Letter.count + name.letter.rawValue }
+    var steps: Integer { octave * 7 + Integer(name.letter.rawValue) }
 
     @inlinable
     @inline(__always)
@@ -40,9 +37,9 @@ extension Pitch.Written {
 
     @inlinable
     public func transposed(by interval: Pitch.Interval) -> Self {
-        let steps = steps + interval.steps
-        let (letter, octave) = Pitch.Letter.placed(at: steps)
-        let alteration = pitch.semitones + interval.semitones - Pitch.Letter.semitones(at: steps)
-        return Self(Pitch.Name(letter, alteration: alteration), octave: octave)
+        let (letter, octaves) = Pitch.Letter.placed(at: Integer(name.letter.rawValue) + interval.steps)
+        let moved = Integer(name.letter.class.semitones) - Integer(letter.class.semitones)
+        let alteration = name.alteration + interval.semitones + moved - octaves * 12
+        return Self(Pitch.Name(letter, alteration: alteration), octave: octave + octaves)
     }
 }

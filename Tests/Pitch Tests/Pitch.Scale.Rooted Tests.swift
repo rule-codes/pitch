@@ -4,7 +4,7 @@ import Testing
 private let letters = Pitch.Letter.allCases
 
 private let roots: [Pitch.Name] = letters.flatMap { letter in
-    (-1...1).map { Pitch.Name(letter, alteration: $0) }
+    (-1...1).map { Pitch.Name(letter, alteration: Integer($0)) }
 }
 
 private func steps(_ kind: Pitch.Scale.Kind) -> [Int] {
@@ -72,15 +72,35 @@ struct `Pitch.Scale.Rooted Tests` {
     @Test
     func `The chord on each degree of a major scale`() {
         let scale = Pitch.Scale.Rooted(Pitch.Name(.c), .ionian)
-        let triads = (0..<7).map { scale.chord(at: $0).kind }
+        let triads = (0..<7).map { scale.chord(at: Integer($0)).kind }
         #expect(triads == [.major, .minor, .minor, .major, .major, .minor, .diminished])
-        let sevenths = (0..<7).map { scale.chord(at: $0, size: 4).kind }
+        let sevenths = (0..<7).map { scale.chord(at: Integer($0), size: 4).kind }
         #expect(
             sevenths == [
                 .seventh(.major), .seventh(.minor), .seventh(.minor), .seventh(.major),
                 .seventh(.dominant), .seventh(.minor), .seventh(.half),
             ]
         )
-        #expect((0..<7).map { scale.chord(at: $0).root } == scale.names)
+        #expect((0..<7).map { scale.chord(at: Integer($0)).root } == scale.names)
+    }
+
+    @Test
+    func `A rooted scale as a scale has its classes in order up from C`() {
+        #expect(Pitch.Scale.Rooted(Pitch.Name(.g), .ionian).scale.classes == [.c, .d, .e, .f.sharp, .g, .a, .b])
+    }
+
+    @Test
+    func `A degree below the root and an octave of any size name a pitch`() {
+        let scale = Pitch.Scale.Rooted(Pitch.Name(.c), .pentatonic(.major))
+        #expect(scale.pitch(at: -1, from: 4) == Pitch.Written(Pitch.Name(.a), octave: 3))
+        let size = Integer(Int.max)
+        #expect(scale.pitch(at: size * 5 + 1, from: size) == Pitch.Written(Pitch.Name(.d), octave: size * 2))
+        #expect(scale.chord(at: size * 5) == scale.chord(at: 0))
+    }
+
+    @Test
+    func `A chord on a degree has as many tones as its size, and no fewer than two`() {
+        let scale = Pitch.Scale.Rooted(Pitch.Name(.c), .ionian)
+        #expect([0, 1, 2, 3, 255].map { scale.chord(at: 1, size: $0).names.count } == [2, 2, 2, 3, 255])
     }
 }

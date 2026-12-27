@@ -7,12 +7,11 @@ extension Pitch {
             var distinct = Array(classes)
             guard !distinct.isEmpty else { throw .empty }
             distinct.sort()
-            var kept = 1
-            for index in distinct.indices.dropFirst() where distinct[index] != distinct[kept - 1] {
-                distinct[kept] = distinct[index]
-                kept += 1
+            var previous: Class?
+            distinct.removeAll { found in
+                defer { previous = found }
+                return found == previous
             }
-            distinct.removeLast(distinct.count - kept)
             self.classes = distinct
         }
 
@@ -24,11 +23,9 @@ extension Pitch {
 
 extension Pitch.Scale {
     @inlinable
-    public func pitch(at degree: some BinaryInteger, from octave: some BinaryInteger) -> Pitch {
-        let octave = Int(octave)
-        let (up, remainder) = Int(degree).quotientAndRemainder(dividingBy: classes.count)
-        let below = remainder < 0
-        return Pitch(classes[below ? remainder + classes.count : remainder], octave: octave + (below ? up - 1 : up))
+    public func pitch(at degree: Integer, from octave: Integer) -> Pitch {
+        let (`class`, octaves) = classes.round(to: degree)
+        return Pitch(`class`, octave: octave + octaves)
     }
 
     @inlinable

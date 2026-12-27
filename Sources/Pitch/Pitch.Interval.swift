@@ -1,38 +1,37 @@
 extension Pitch {
     public struct Interval: Hashable, Sendable {
         @usableFromInline
-        let steps: Int
-        public let semitones: Int
+        let steps: Integer
+        public let semitones: Integer
 
         @usableFromInline
-        init(steps: Int, semitones: Int) {
+        init(steps: Integer, semitones: Integer) {
             self.steps = steps
             self.semitones = semitones
         }
 
         init(_ steps: Int, _ semitones: Int) {
-            self.init(steps: steps, semitones: semitones)
+            self.init(steps: Integer(steps), semitones: Integer(semitones))
         }
     }
 }
 
 extension Pitch.Interval {
     @inlinable
-    public init(_ quality: Quality, _ number: some BinaryInteger) throws(Error) {
-        let number = Int(number)
-        guard number > 0 || number < -1 else { throw .number }
-        let steps = abs(number) - 1
+    public init(_ quality: Quality, _ number: Integer) throws(Error) {
+        guard number > .zero || number < -.one else { throw .number }
+        let steps = number.absolute - .one
         guard let excess = quality.excess(perfect: Self.perfect(at: steps)) else { throw .quality }
         let rising = Self(steps: steps, semitones: Pitch.Letter.semitones(at: steps) + excess)
-        self = number < 0 ? -rising : rising
+        self = number.isNegative ? -rising : rising
     }
 
     @inlinable
-    public var number: Int { steps < 0 ? steps - 1 : steps + 1 }
+    public var number: Integer { steps.isNegative ? steps - .one : steps + .one }
 
     @inlinable
     public var quality: Quality {
-        let rising = steps < 0 ? -self : self
+        let rising = steps.isNegative ? -self : self
         return Quality(
             excess: rising.semitones - Pitch.Letter.semitones(at: rising.steps),
             perfect: Self.perfect(at: rising.steps)
@@ -41,10 +40,9 @@ extension Pitch.Interval {
 
     @inlinable
     public var inversion: Self {
-        guard steps >= 0 else { return -(-self).inversion }
-        let letters = Pitch.Letter.count
-        let octaves = max(1, (steps + letters - 1) / letters)
-        return Self(steps: octaves * letters - steps, semitones: octaves * 12 - semitones)
+        guard !steps.isNegative else { return -(-self).inversion }
+        let octaves = max(.one, Pitch.Letter.placed(at: steps + 6).octave)
+        return Self(steps: octaves * 7 - steps, semitones: octaves * 12 - semitones)
     }
 
     @inlinable
@@ -53,7 +51,7 @@ extension Pitch.Interval {
     }
 
     @inlinable
-    static func perfect(at steps: Int) -> Bool {
+    static func perfect(at steps: Integer) -> Bool {
         switch Pitch.Letter.placed(at: steps).letter {
         case .c, .f, .g: true
         case .d, .e, .a, .b: false

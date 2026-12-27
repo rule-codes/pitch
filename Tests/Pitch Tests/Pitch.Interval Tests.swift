@@ -23,8 +23,8 @@ struct `Pitch.Interval Tests` {
     }
 
     @Test(arguments: `Pitch.Written Tests`.intervals)
-    func `An interval and its inversion make an octave, or the octaves that hold a wider one`(interval: Pitch.Interval) {
-        let octaves = max(1, (interval.number + 5) / 7)
+    func `An interval and its inversion make an octave, or the octaves that hold a wider one`(interval: Pitch.Interval) throws {
+        let octaves = max(1, try (interval.number + 5).quotientAndRemainder(flooredBy: 7).quotient)
         let from = Pitch.Written(Pitch.Name(.c), octave: 0)
         #expect(from.transposed(by: interval).transposed(by: interval.inversion) == Pitch.Written(Pitch.Name(.c), octave: octaves))
         #expect(interval.number > 8 || interval.number + interval.inversion.number == 9)
@@ -42,20 +42,31 @@ struct `Pitch.Interval Tests` {
 
     @Test
     func `A number that names no interval and a quality its number cannot have are refused`() {
-        for number in [0, -1] {
+        for number in [0, -1] as [Integer] {
             #expect(throws: Pitch.Interval.Error.number) { try Pitch.Interval(.perfect, number) }
         }
-        for number in [1, 4, 5, 8, 11, -5] {
+        for number in [1, 4, 5, 8, 11, -5] as [Integer] {
             #expect(throws: Pitch.Interval.Error.quality) { try Pitch.Interval(.major, number) }
             #expect(throws: Pitch.Interval.Error.quality) { try Pitch.Interval(.minor, number) }
         }
-        for number in [2, 3, 6, 7, 9, -3] {
+        for number in [2, 3, 6, 7, 9, -3] as [Integer] {
             #expect(throws: Pitch.Interval.Error.quality) { try Pitch.Interval(.perfect, number) }
         }
-        for times in [0, -1] {
+        for times in [0, -1] as [Integer] {
             #expect(throws: Pitch.Interval.Error.quality) { try Pitch.Interval(.augmented(times), 4) }
             #expect(throws: Pitch.Interval.Error.quality) { try Pitch.Interval(.diminished(times), 3) }
             #expect(throws: Pitch.Interval.Error.quality) { try Pitch.Interval(.diminished(times), 4) }
         }
+    }
+
+    @Test(arguments: [Integer(Int.max), Integer(Int.max) - 1, Integer(UInt64.max) * 49])
+    func `An interval of any width has a number, a quality and an inversion`(size: Integer) throws {
+        let octaves = try Pitch.Interval(.augmented(size), size * 7 + 1)
+        #expect(octaves.semitones == size * 13)
+        #expect(octaves.number == size * 7 + 1 && octaves.quality == .augmented(size))
+        #expect((-octaves).number == -size * 7 - 1 && (-octaves).quality == .augmented(size))
+        #expect(try octaves.inversion == Pitch.Interval(.diminished(size), 1))
+        #expect(try Pitch.Interval(.diminished(size), 3).semitones == 3 - size)
+        #expect(try Pitch.Interval(.minor, -size * 7 - 3).semitones == -size * 12 - 3)
     }
 }
