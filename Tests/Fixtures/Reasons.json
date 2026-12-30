@@ -1,14 +1,14 @@
 [
   {
     "place": "Sources/Pitch/Swift.Array.swift round index",
-    "digest": "612b16077f66cd09-dfc684d73a6d7d31",
+    "digest": "d5e1409f8f016452-8fd009e7a85ce29f",
     "claim": "safe",
     "reason": "index is the remainder of a floored division by count, so it is from 0 up to below count. The line above makes it.",
     "writer": 9733
   },
   {
     "place": "Sources/Pitch/Swift.Array.swift round precondition",
-    "digest": "d966ff7f889880b1-dfc684d73a6d7d31",
+    "digest": "d91e5c63f44ec65c-8fd009e7a85ce29f",
     "claim": "safe",
     "reason": "The division throws only for a count of 0, and no caller has an empty array: Pitch.Class.allCases and Pitch.Letter.allCases are written out, Pitch.Scale.init(_:) throws for no classes and its other init gets the classes of a kind, and the intervals of a chord or a rooted scale come from a kind, from Pitch.Chord.init(_:intervals:bass:) with more than one, or from a range of two or more.",
     "writer": 9733
