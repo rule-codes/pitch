@@ -3,7 +3,7 @@ extension Pitch.Chord.Kind {
         case major
         case dominant
         case minor
-        case half
+        case halfDiminished
         case diminished
     }
 }

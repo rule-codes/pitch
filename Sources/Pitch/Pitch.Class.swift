@@ -34,6 +34,9 @@ extension Pitch.Class {
     public var sharp: Self { transposed(by: .one) }
 
     @inlinable
+    public var flat: Self { transposed(by: -.one) }
+
+    @inlinable
     public func transposed(by semitones: Integer) -> Self {
         Self(Integer(self.semitones) + semitones)
     }

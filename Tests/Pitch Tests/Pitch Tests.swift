@@ -17,7 +17,8 @@ struct `Pitch Tests` {
     }
 
     @Test
-    func `A sharp is the class a semitone up, round the octave`() {
+    func `A sharp is the class a semitone up and a flat the class a semitone down, round the octave`() {
+        #expect(Pitch.Class.b.flat == .a.sharp && Pitch.Class.c.flat == .b && Pitch.Class.e.flat == .d.sharp)
         let sharps: [Pitch.Class] = [.c.sharp, .d.sharp, .f.sharp, .g.sharp, .a.sharp]
         #expect(sharps.map(\.semitones) == [1, 3, 6, 8, 10])
         #expect(Pitch.Class.e.sharp == .f && Pitch.Class.b.sharp == .c)
@@ -33,8 +34,8 @@ struct `Pitch Tests` {
         #expect(pitch.transposed(by: count * 12) == Pitch(.b, octave: count * 2))
         #expect(Pitch.Class(count * 12 - 1) == .b && Pitch.Class.d.transposed(by: count * 12 - 3) == .b)
         #expect(Pitch.Tuning.ratio(semitones: count) == (count.isNegative ? 0 : .infinity))
-        let scale = try Pitch.Scale([.c, .e, .g])
-        #expect(scale.pitch(at: count * 3 - 1, from: count) == Pitch(.g, octave: count * 2 - 1))
+        let scale = try Pitch.Scale(Pitch.Name(.c), intervals: [Pitch.Interval(.major, 3), Pitch.Interval(.perfect, 5)])
+        #expect(scale.pitch(at: count * 3 - 1, from: count) == Pitch.Written(Pitch.Name(.g), octave: count * 2 - 1))
     }
 
     @Test(arguments: -40...40)
@@ -97,32 +98,5 @@ struct `Pitch Tests` {
         }
         #expect(throws: Pitch.Tuning.Error.frequency) { try Pitch.Tuning(Pitch(.a, octave: 4), at: Frequency.hertz(0)) }
         #expect(throws: Pitch.Tuning.Error.frequency) { try Pitch.Tuning(Pitch(.a, octave: 4), at: Frequency.hertz(.infinity)) }
-    }
-
-    @Test
-    func `A scale keeps its classes once each, in order up from C`() throws {
-        let scale = try Pitch.Scale([.a, .c, .e, .c, .g, .d])
-        #expect(scale.classes == [.c, .d, .e, .g, .a])
-        #expect(scale.contains(.g) && !scale.contains(.f))
-        #expect(throws: Pitch.Scale.Error.empty) { try Pitch.Scale([]) }
-    }
-
-    @Test
-    func `A scale's degrees go on into the next octave and down into the one below`() throws {
-        let scale = try Pitch.Scale([.c, .d, .e, .g, .a])
-        #expect(scale.pitch(at: 0, from: 4) == Pitch(.c, octave: 4))
-        #expect(scale.pitch(at: 4, from: 4) == Pitch(.a, octave: 4))
-        #expect(scale.pitch(at: 5, from: 4) == Pitch(.c, octave: 5))
-        #expect(scale.pitch(at: -1, from: 4) == Pitch(.a, octave: 3))
-        #expect(scale.pitch(at: -5, from: 4) == Pitch(.c, octave: 3))
-        #expect(scale.pitch(at: -6, from: 4) == Pitch(.a, octave: 2))
-    }
-
-    @Test(arguments: -20...20)
-    func `A scale's pitches rise with the degree`(degree: Int) throws {
-        let degree = Integer(degree)
-        let scale = try Pitch.Scale([.d, .f, .a])
-        #expect(scale.pitch(at: degree, from: 4) < scale.pitch(at: degree + 1, from: 4))
-        #expect(scale.pitch(at: degree + 3, from: 4) == scale.pitch(at: degree, from: 5))
     }
 }

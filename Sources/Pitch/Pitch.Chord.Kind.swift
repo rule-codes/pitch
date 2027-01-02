@@ -28,12 +28,17 @@ extension Pitch.Chord.Kind: CaseIterable {
         case .seventh(.major): Spelled.majorSeventh
         case .seventh(.dominant): Spelled.dominantSeventh
         case .seventh(.minor): Spelled.minorSeventh
-        case .seventh(.half): Spelled.halfDiminished
+        case .seventh(.halfDiminished): Spelled.halfDiminished
         case .seventh(.diminished): Spelled.diminishedSeventh
         case .suspended(.second): Spelled.suspendedSecond
         case .suspended(.fourth): Spelled.suspendedFourth
         }
     }
+}
+
+extension Pitch.Chord.Kind {
+    @usableFromInline
+    static let largest: Int = allCases.reduce(0) { max($0, $1.intervals.count) }
 }
 
 extension Pitch.Chord.Kind {

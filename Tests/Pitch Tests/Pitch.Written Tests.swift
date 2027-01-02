@@ -9,7 +9,7 @@ struct `Pitch.Written Tests` {
 
     static let intervals: [Pitch.Interval] = (1...16).flatMap { number in
         let qualities: [Pitch.Interval.Quality] = [
-            .diminished(2), .diminished(1), .minor, .perfect, .major, .augmented(1), .augmented(2),
+            .diminished(.twice), .diminished(.once), .minor, .perfect, .major, .augmented(.once), .augmented(.twice),
         ]
         return qualities.compactMap { quality in
             do throws(Pitch.Interval.Error) {

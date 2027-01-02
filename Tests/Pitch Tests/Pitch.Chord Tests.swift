@@ -8,7 +8,7 @@ private let roots: [Pitch.Name] = Pitch.Letter.allCases.flatMap { letter in
 @Suite
 struct `Pitch.Chord Tests` {
     @Test(arguments: Pitch.Chord.Kind.allCases)
-    func `Inversions come back to the root position and each is recognised`(kind: Pitch.Chord.Kind) {
+    func `Inversions come back to the root position and each is recognised`(kind: Pitch.Chord.Kind) throws {
         for root in roots {
             let chord = Pitch.Chord(root, kind)
             let count = chord.names.count
@@ -18,7 +18,7 @@ struct `Pitch.Chord Tests` {
             #expect(chord.inverted(by: whole) == chord)
             #expect(chord.inverted(by: -whole) == chord)
             for turn in 0..<count {
-                let inverted = chord.inverted(by: Integer(turn))
+                let inverted = try #require(chord.inverted(by: Integer(turn)))
                 #expect(inverted.inversion == turn)
                 #expect(inverted.inverted(by: Integer(count - turn)) == chord)
                 let pitches = inverted.pitches(from: 4)
@@ -69,7 +69,7 @@ struct `Pitch.Chord Tests` {
     }
 
     @Test
-    func `A chord from intervals keeps them in order and refuses a falling one`() throws {
+    func `A chord from intervals keeps them in order and refuses a falling one and fewer than two tones`() throws {
         let third = try Pitch.Interval(.major, 3)
         let fifth = try Pitch.Interval(.perfect, 5)
         let chord = try Pitch.Chord(Pitch.Name(.c), intervals: [fifth, third, third])
@@ -77,8 +77,11 @@ struct `Pitch.Chord Tests` {
         #expect(throws: Pitch.Chord.Error.interval) {
             try Pitch.Chord(Pitch.Name(.c), intervals: [-third])
         }
-        #expect(throws: Pitch.Chord.Error.interval) {
+        #expect(throws: Pitch.Chord.Error.size) {
             try Pitch.Chord(Pitch.Name(.c), intervals: [Pitch.Interval]())
+        }
+        #expect(throws: Pitch.Chord.Error.size) {
+            try Pitch.Chord(Pitch.Name(.c), intervals: [Pitch.Interval(.perfect, 1)])
         }
     }
 
@@ -87,12 +90,20 @@ struct `Pitch.Chord Tests` {
         #expect(Pitch.Chord(Pitch.Name(.d), .major).names == [Pitch.Name(.d), Pitch.Name(.f).sharp, Pitch.Name(.a)])
     }
 
+    @Test(arguments: [Pitch.Name(.d), Pitch.Name(.f).flat])
+    func `A chord over a bass that is no chord tone has no inversion to turn`(bass: Pitch.Name) {
+        let chord = Pitch.Chord(Pitch.Name(.c), .major, bass: bass)
+        #expect(chord.inversion == nil)
+        for times in [0, 1, -1] as [Integer] {
+            #expect(chord.inverted(by: times) == nil)
+        }
+    }
+
     @Test
-    func `A chord over a strange bass turns from its root position, up and down`() {
-        let chord = Pitch.Chord(Pitch.Name(.c), .major, bass: Pitch.Name(.d))
-        #expect(chord.inverted(by: 1).bass == Pitch.Name(.e))
-        #expect(chord.inverted(by: -1).bass == Pitch.Name(.g))
-        #expect(chord.inverted(by: Integer(Int.max) * 3 + 2).bass == Pitch.Name(.g))
+    func `A chord turns by any number of times`() throws {
+        let chord = Pitch.Chord(Pitch.Name(.c), .major)
+        #expect(chord.inverted(by: -1)?.bass == Pitch.Name(.g))
+        #expect(chord.inverted(by: Integer(Int.max) * 3 + 2)?.bass == Pitch.Name(.g))
     }
 
     @Test
@@ -107,8 +118,8 @@ struct `Pitch.Chord Tests` {
     }
 
     @Test(arguments: [Integer(Int.max), Integer(Int.min)])
-    func `A chord sounds from an octave of any number`(octave: Integer) {
-        let turned = Pitch.Chord(Pitch.Name(.c), .major).inverted(by: 1).pitches(from: octave)
+    func `A chord sounds from an octave of any number`(octave: Integer) throws {
+        let turned = try #require(Pitch.Chord(Pitch.Name(.c), .major).inverted(by: 1)).pitches(from: octave)
         #expect(turned.map(\.octave) == [octave, octave, octave + 1])
         let over = Pitch.Chord(Pitch.Name(.c), .major, bass: Pitch.Name(.d)).pitches(from: octave)
         #expect(over.map(\.octave) == [octave, octave + 1, octave + 1, octave + 1])

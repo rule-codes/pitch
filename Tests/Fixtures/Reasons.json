@@ -10,21 +10,21 @@
     "place": "Sources/Pitch/Swift.Array.swift round precondition",
     "digest": "d91e5c63f44ec65c-8fd009e7a85ce29f",
     "claim": "safe",
-    "reason": "The division throws only for a count of 0, and no caller has an empty array: Pitch.Class.allCases and Pitch.Letter.allCases are written out, Pitch.Scale.init(_:) throws for no classes and its other init gets the classes of a kind, and the intervals of a chord or a rooted scale come from a kind, from Pitch.Chord.init(_:intervals:bass:) with more than one, or from a range of two or more.",
+    "reason": "The division throws only for a count of 0, and no caller has an empty array: Pitch.Class.allCases and Pitch.Letter.allCases are written out, and the intervals of a chord or a scale come from a kind, from an init that takes intervals and keeps more than one, or from a range of two or more.",
     "writer": 9733
   },
   {
     "place": "Sources/Pitch/Swift.Array.swift Swift::Array.round unrun",
     "digest": "1748c035ce406f6a",
     "claim": "unreachable",
-    "reason": "The division throws only for a count of 0, and no caller has an empty array, as the reason of the stop in round(to:) shows: Pitch.Scale.init(_:) throws for no classes, and every other array is written out or has two or more. The compiler asks for the catch of the typed throw.",
+    "reason": "The division throws only for a count of 0, and no caller has an empty array, as the reason of the stop in round(to:) shows: every array is written out or has two or more. The compiler asks for the catch of the typed throw.",
     "writer": 9733
   },
   {
     "place": "Sources/Pitch/Swift.Array.swift Swift::Array.round unrun",
     "digest": "ee6c44d41e90d69c",
     "claim": "unreachable",
-    "reason": "The division throws only for a count of 0, and no caller has an empty array, as the reason of the stop in round(to:) shows: Pitch.Scale.init(_:) throws for no classes, and every other array is written out or has two or more. The compiler asks for the catch of the typed throw.",
+    "reason": "The division throws only for a count of 0, and no caller has an empty array, as the reason of the stop in round(to:) shows: every array is written out or has two or more. The compiler asks for the catch of the typed throw.",
     "writer": 9733
   },
   {
